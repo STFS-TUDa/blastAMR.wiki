@@ -7,7 +7,7 @@ This wiki page intends to provide the absolute minimum amount of information nee
 First, here are some principles this project was built on:
 - **Unit/integration tests** are documentation. By browsing [tests](https://github.com/STFS-TUDa/blastAMR/tree/master/tests), you get to see examples of usage for the most important classes (entry points and interfaces for the library). `tests/Make` also shows you how to compile and link against the library if you wish to do so.
 - **Unit/integration tests** also give a rough idea on what we promise to keep stable throughout the life of the project. If a class is not tested, it means there is a chance its interface will soon change.  
-- We are all for keeping a lean Git history. This library is the result of a port of AMR/LB capabilities from `blastFoam` and all of the related history is retained.
+- We are all for keeping **a lean Git history**. This library is the result of a port of AMR/LB capabilities from `blastFoam` and all of the related history is retained.
 
 ## Git can be useful while exploring
 
