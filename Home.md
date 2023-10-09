@@ -29,7 +29,7 @@ The same applies for solvers and library parts.
 
 ## Requirements for running AMR/LB
 
-- You need a solver that supports dynamic meshes.
+- You need a solver that supports dynamic meshes. This basically it calls `mesh.update()` on a `dynamicFvMesh` and does flux correction at the right places. 
 - You need the ability to dynamically load libraries, and you need to load these libraries **before** OpenFOAM's standard ones. This is important because they have the same "names". Usually, this is the case for `$FOAM_USER_LIBBIN` libs.
 - The first `mesh.update()` call in each time step will trigger AMR and LB functionality. Subsequent calls in the same time step will not.
 
