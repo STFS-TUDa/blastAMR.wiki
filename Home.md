@@ -1,0 +1,67 @@
+# Docs for the AMR/LB library (OpenFOAM ESI)
+
+This repository provides implementations of OpenFOAM libraries to run load-balanced adaptive mesh refinement on both
+hexahedral and polyhedral meshes.
+This wiki page intends to provide the absolute minimum amount of information needed to get started with the library.
+
+First, here are some principles this project was built upon:
+- "Unit/integration tests" are documentation. By browsing `tests` directory, you get to see examples of usage
+  for the most important classes (entry points and interfaces for the library).
+  `tests/Make` also shows you how to compile and link against the library if you wish to do so.
+- "Unit/integration tests" also give a rough idea on what I promise to keep stable throughout the life 
+  of the project. If a class is not tested, it means there is a chance its interface will soon change.  
+- I'm all for keeping a lean Git history. This library is the result of a port of AMR/LB capabilities from `blastFoam`
+  and all the related history is retained.
+
+## Git can be useful while exploring
+
+Want to know what needs to be done to a case so it runs with load-balanced AMR?
+```bash
+# Grab the first commit in which I touched the case
+myfirstcommit=$(git log --format='%H' --author=Elwardi --reverse -- tutorials/damBreak2D | head -1)
+# You want the diffs between one commit before that (last commit from the subtree) and the most recent commit
+# However, files will most likely be moved around and renamed.
+git diff $myfirstcommit~..HEAD -M -- tutorials/<path/to/damBreak/on/openfoam/v2012/repo> tutorials/damBreak2D
+# Example: This will show add diffs (including renames) which happened between first subtree inclusion
+# and the currently checked-out commit
+git diff $myfirstcommit~..HEAD -M -- tutorials/tutorials/multiphase/interFoam/laminar/damBreak/damBreak tutorials/damBreak2D
+# Note that some of the diffs might be irrelevant; e.g. solution controls ... etc
+# Also, you don't have to guess the paths; you can see all renames/deletes with:
+git log --diff-filter=RD --summary
+```
+The same applies for solvers and library parts.
+
+## Requirements for running AMR/LB
+
+- You need a solver that supports dynamic meshes.
+- You need the ability to dynamically load libraries, and you need to load these libraries before OpenFOAM's standard ones. Usually, this is the case for `$FOAM_USER_LIBBIN` libs.
+- The first `mesh.update()` call in each time step will trigger AMR and LB functionality.
+
+## Known/Possible issues
+
+- The library is not thoroughly tested against all decomposition methods yet. So, if you encounter problems
+  related to load-balancing, try a different decomposition method (`scotch` and `hierarchical` are preferred).
+
+## Supported OpenFOAM versions
+
+- The master branch is tested against OpenFOAM v2006 and v2012.
+- There is a branch `v2212` which is supposed
+  to support newer versions. You can check the up-to-date CI build
+  status for the version you're interested in.
+
+## How to add AMR/LB support to new solvers
+
+The best/laziest/simplest way is to leverage Git history on the `reactingDyMFoam` solver. Because this solver
+was introduced using a subtree from OpenFOAM's repo, the diffs shows all steps:
+```bash
+# Get last commit which touched the solver
+mylastcommit=$(git log --format='%H' --author=Elwardi -- applications/solvers/combustion/reactingDyMFoam | head -1)
+#  Get first commit which touched the solver (moved files from subtree path)
+myfirstcommit=$(git log --format='%H' --author=Elwardi --reverse -- applications/solvers/combustion/reactingDyMFoam | head -1)
+
+# Go through the diffs
+git diff $myfirstcommit..$mylastcommit
+```
+
+Unfortunately, a patch of these diffs will not be suitable to apply to different solvers, so you have to
+manually apply the changes for now.
