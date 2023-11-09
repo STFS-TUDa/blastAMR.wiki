@@ -9,6 +9,8 @@ First, here are some principles this project was built on:
 - **Unit/integration tests** also give a rough idea on what we promise to keep stable throughout the life of the project. If a class is not tested, it means there is a chance its interface will soon change.  
 - We are all for keeping **a lean Git history**. This library is the result of a port of AMR/LB capabilities from `blastFoam` and all of the related history is retained.
 
+> It's important to set `AMRLB_PROJECT` to the root directory of this project!
+
 ## Git can be useful while exploring
 
 Want to know what needs to be done to a case so it runs with load-balanced AMR?
