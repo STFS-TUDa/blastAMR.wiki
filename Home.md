@@ -60,3 +60,13 @@ git diff $myfirstcommit..$mylastcommit
 ```
 
 Unfortunately, a patch of these diffs will probably not be suitable to apply to different solvers, so you have to manually apply the changes for now.
+
+# How to reconstruct my LB-powered cases?
+
+The recommended way to decompose and reconstruct cases which have load-balancing active is `redistributePar`:
+```python
+# for reconstruction
+runParallel redistributePar -parallel -reconstruct
+```
+
+Some issues were reported about usage of `reconstructPar` for case reconstruction, although simple workarounds are possible. See issue [#7](https://github.com/STFS-TUDa/blastAMR/issues/7)
