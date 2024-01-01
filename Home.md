@@ -70,3 +70,17 @@ runParallel redistributePar -reconstruct
 ```
 
 Some issues were reported about usage of `reconstructPar` for case reconstruction, although simple workarounds are possible. See issue [#7](https://github.com/STFS-TUDa/blastAMR/issues/7)
+
+## How to add new error indicators?
+
+Error indicators are the components which generate candidates for refinement and unrefinement. Typically, refinement candidates are the mesh cells which the use desires to refine to the maximum level of refinement. Unrefinement candidates are actually mesh vertices but the API is simplified to select vertices of provided cells, to keep the selection process consistent with the refinement part.
+
+A few error indicators are [provided](https://github.com/STFS-TUDa/blastAMR/tree/master/src/errorEstimators). To add more, copy an original one, make the `::update()` member method do what you want, and compile the class into its own shared library which you can load at case-level with the `libs` keyword in `system/controlDict` (In the same way you load libraries of this toolkit).
+
+A fast-paced way to come up with specialized error estimators is to take advantage of the `code` one:
+- Used `coded` error indicator for fast prototyping as shown in the tutorials. You can include external headers with `codeInclude`, and even link against external libraries if you need to.
+- Invoke `updateMesh` at least once on the case to compile the dynamic code.
+- Copy the generated shared library to your `$FOAM_USER_LIBBIN` 5you can find it inside the `dynamicCode` folder in your case).
+- Load the copied library by its filename in `system/controlDict`
+- Adjust `errorEstimator` keyword in `constant/dynamicMeshDict` to use the new class.
+- If you care about the code, copy `*Template.[HC]` files from `dynamicCode/<yourErrorEstimatorName>` somewhere, clean them up of any dynamic-loading artifacts (some global functions, sha1s .... etc). These are valid c++ files, so you can compile them into a separate library and use it instead.
