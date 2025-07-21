@@ -1,0 +1,5 @@
+- [🏠 Home](Home)
+- [🚀 Getting started](Getting-started.md)
+- [⚙️ Options for AMR cell selectors](ErrorEstimatorOptions.md)
+- [📘 FAQ](FAQ.md)
+- [🧪 Known/Possible issues](Common-Issues.md)

@@ -4,4 +4,4 @@
 > and owner of the OPENFOAM® and
 > OpenCFD® trade marks.”
 
-This is _foamUT_ Wiki, here is a link back to [Home](https://github.com/FoamScience/foamUT/wiki)
+This is _blastAMR_ Wiki, here is a link back to [Home](https://github.com/FoamScience/blastAMR/wiki)
