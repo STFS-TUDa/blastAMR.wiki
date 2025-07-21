@@ -143,4 +143,4 @@ refineProbes               no;
 dumpLevel                  no;
 ```
 
-As for the specific options for each error estimator/indicator, check [this wiki page](ErrorEstimatorOptions.md)
+As for the specific options for each error estimator/indicator, check [this wiki page](ErrorEstimatorOptions)

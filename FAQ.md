@@ -17,7 +17,7 @@ Error indicators are the components which generate candidates for refinement and
 A few error indicators are [provided](https://github.com/STFS-TUDa/blastAMR/tree/master/src/errorEstimators). To add more, copy an original one, make the `::update()` member method select the cells you want, and compile your class into its own shared library which you can load at case-level with the `libs` keyword in `system/controlDict`.
 
 A fast-paced way to come up with specialized error estimators is to take advantage of the `coded` one:
-- The tutorials show basic usage of the `coded` error indicator. For more info on this head to [Options docs](ErrorEstimatorOptions.md).
+- The tutorials show basic usage of the `coded` error indicator. For more info on this head to [Options docs](ErrorEstimatorOptions).
 - Invoke `updateMesh` at least once on the case to compile the dynamic code. This will happen regardless if you run a solver too.
 - Copy the generated shared library to your `$FOAM_USER_LIBBIN` (You can find the library inside `<your-case>/dynamicCode`).
 - Load the copied library by its filename in `system/controlDict`

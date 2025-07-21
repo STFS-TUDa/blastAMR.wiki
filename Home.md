@@ -13,10 +13,10 @@ First, here are some principles this project was built on:
 >[!Important]
 > Always set `AMRLB_PROJECT` environment variable to the root directory of the blastAMR repo!
 
-- [Getting started](Getting-started.md)
-- [Options for AMR cell selectors](ErrorEstimatorOptions.md)
-- [FAQ](FAQ.md)
-- [Known/Possible issues](Common-Issues.md)
+- [Getting started](Getting-started)
+- [Options for AMR cell selectors](ErrorEstimatorOptions)
+- [FAQ](FAQ)
+- [Known/Possible issues](Common-Issues)
 
 ## Supported OpenFOAM versions
 
