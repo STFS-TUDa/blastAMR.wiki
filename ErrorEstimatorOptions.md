@@ -110,14 +110,14 @@ by OpenFOAM:
 // Include necessary headers, will make included entities available everywhere else
 codeInclude #{
     #include "HashTable.H"
-};
+#};
 
 // Define custom member data, this is a good place to put variables that
 // would live for the whole simulation
 // Note: currently, the data defined here must be null-constructed
 codeData #{
     HashTable<label> ht_;
-};
+#};
 
 // The following code blocks can use most of refinement settings
 // mesh_: the mesh object, as const reference to fvMesh
@@ -139,13 +139,13 @@ codeData #{
 // can pick-up runtime changes to dynamicMeshDict
 codeRead #{
     ht_ = dict.lookupOrDefault<HashTable<label>>("theHT", ht_);
-};
+#};
 
 // Actual code to set error_ values
 code #{
     // use of normalize method is recommended as it offloads the mapping to -1,0,1 values
     // to dictionary settings but this is completely optionally
-};
+#};
 
 // You can then put your new "needed" dictionary entries in the dynamicMeshDict
 
