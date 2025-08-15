@@ -114,10 +114,14 @@ codeInclude #{
 
 // Define custom member data, this is a good place to put variables that
 // would live for the whole simulation
-// Note: currently, the data defined here must be null-constructed
 codeData #{
     HashTable<label> ht_;
 #};
+
+// Construct custom member data declared in codeData
+codeDataConstruct #{
+    ht_()
+};
 
 // The following code blocks can use most of refinement settings
 // mesh_: the mesh object, as const reference to fvMesh
