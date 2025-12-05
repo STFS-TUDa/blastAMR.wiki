@@ -11,7 +11,7 @@
    - including correct flux interpolation/reconstruction on mesh changes
 1. Ability to load shared libraries at case level (set `controlDict.libs` to load blastAMR libraries)
 
->[!Important] for Developers
+>[!IMPORTANT]
 > The first `mesh.update()` call in each time step will trigger AMR and LB functionality. Subsequent calls in the same time step will not.
 
 ### What case files need to be added/changes?
@@ -30,13 +30,13 @@ orig_path=$(git log --diff-filter=R --summary | grep -o 'tutorials/{.* => damBre
 git diff $myfirstcommit~..HEAD -M -- $orig_path tutorials/damBreak2D
 ```
 
-The diffs will always yield up-to-date steps to add aMR/LB support for your OpenFOMA case; however, there are
-some common trends for the simple cases:
+The diffs will always yield up-to-date steps to add AMR/LB support for your OpenFOMA case; however, there are
+some common trends for the simple cases (using the `adaptiveFvMesh` dynamic mesh type):
 1. Library loading in `system/controlDict`
 1. Addition of `constant/dynamicMeshDict`
 1. Adaptation of run scripts (`Allrun`), mostly to run `updateMesh` utility before the solver a few times.
 
-The same applies for solvers and library parts.
+The same git workflow applies to solvers and library parts.
 
 ### A complete `constant/dyanmicMeshDict` reference
 
@@ -71,6 +71,21 @@ balance yes;
 // eg. A value of 0.2 (default) waits for the imbalance to exceed 20% of the average load
 // Currently, the "load" is the number of cells each processor is responsible for
 allowableImbalance 0.2;
+
+// Load policy for calculating processor imbalance
+// Options: cellCount (default), cpuLoad
+loadPolicy cellCount;
+
+// Coefficient for particle contribution to load
+// load = cellCount + particleCoeff * particleCount
+// For now, only used with cellCount policy when Lagrangian clouds are present
+particleCoeff 1.0;
+
+// Minimum cells per processor to avoid degenerate distributions
+// Load balancing is skipped if any processor would end up with fewer cells
+// This is important to set in lagrangian-centered simulations where the background
+// mesh is coarse
+minCellsPerProc 5;
 
 
 // Interval to run the refinement logic periodically (in terms of timeSteps)
@@ -139,8 +154,42 @@ correctFluxes
 // Propagate refinement to probes function objects
 refineProbes               no;
 
+// Interval to check load balancing (in terms of timeSteps)
+// defaults to refineInterval if not specified
+balanceInterval            100;
+
+// Time window control for refinement/unrefinement/balancing
+// Operations are only performed when simulation time (seconds) is within [begin, end]
+beginRefine                0;
+endRefine                  GREAT;
+beginUnrefine              0;
+endUnrefine                GREAT;
+beginBalance               0;
+endBalance                 GREAT;
+
+// Maximum number of cells allowed in the mesh
+// Refinement is disabled when this limit is reached
+maxCells                   labelMax;
+
+// Advanced: expire sampled surfaces after load balancing
+// Workaround for surfaceFieldValue function objects with stale face indices
+// Set to true if you use surfaceFieldValue and encounter post-LB crashes
+expireSampledSurfacesOnLB  false;
+
 // debug options
 dumpLevel                  no;
 ```
 
-As for the specific options for each error estimator/indicator, check [this wiki page](ErrorEstimatorOptions)
+As for the specific options for each error estimator/indicator, check [this wiki page](ErrorEstimatorOptions).
+
+For a complete tabular reference of all options (including defaults and types), see the [Options Reference](Options-Reference) page
+
+## Alternative: Function Object Route
+
+Instead of using `adaptiveFvMesh`, you can use the `loadBalancedAMR` function object. This is useful when you need to combine AMR/LB with other `dynamicFvMesh` types, such as `dynamicMotionSolverFvMesh` for mesh motion.
+
+> [!IMPORTANT]
+> Usage of of the provided function object **does not** lift the dynamic mesh support requirement. This is provided stricktly
+> as a way to use LB routines in mesh-motion cases.
+
+See the [Function Object Route](Function-Object-Route) page for complete documentation

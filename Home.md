@@ -15,6 +15,8 @@ First, here are some principles this project was built on:
 
 - [Getting started](Getting-started)
 - [Options for AMR cell selectors](ErrorEstimatorOptions)
+- [Function Object Route](Function-Object-Route)
+- [Lagrangian Cloud Support](Lagrangian-Support)
 - [FAQ](FAQ)
 - [Known/Possible issues](Common-Issues)
 
@@ -23,6 +25,7 @@ First, here are some principles this project was built on:
 - The **master** branch is tested against OpenFOAM v2006 (same as v2012).
 - There is a branch `v2212` supporting versions including and newer that v2212. If you are on one of these two branches, `Allwmake` will switch to the one suitable for your OpenFOAM version automatically.
   You can check the up-to-date CI build status for the version you're interested in.
+- Particle-aware load balancing was added in STFS-TUDa/blastAMR#29, and a function object route for AMR/LB. See [Lagrangian Cloud Support](Lagrangian-Support) and [Function Object Route](Function-Object-Route) for details.
 
 ## The tutorials
 

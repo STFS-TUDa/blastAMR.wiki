@@ -1,5 +1,8 @@
 - [🏠 Home](Home)
 - [🚀 Getting started](Getting-started)
+- [📋 Options Reference](Options-Reference)
 - [⚙️ Options for AMR cell selectors](ErrorEstimatorOptions)
+- [🔧 Function Object Route](Function-Object-Route)
+- [🌊 Lagrangian Cloud Support](Lagrangian-Support)
 - [📘 FAQ](FAQ)
 - [🧪 Known/Possible issues](Common-Issues)
