@@ -4,7 +4,7 @@
 
 ### Pre-requisites
 
-- A `volScalarScalar` field featuring some sort of an interface 
+- A `volScalarField` field featuring some sort of an interface 
 
 ### Dictionary entries
 
@@ -19,18 +19,43 @@ deltaField water.alpha;
 // to be normalized by the following settings
 // What's important to understand:
 // - delta will prefer to refine (a little greedy)
-// - it handles boundary patches similarly
+// - it handles coupled (processor, cyclic) patches similarly; other boundary patches are ignored
 
-// refine if e is between
+// refine if e is between (upperRefineLevel defaults to GREAT)
 lowerRefineLevel 0.01;
 upperRefineLevel 0.99;
-// unrefine if e is less than
+// unrefine if e is less than (required, no default)
 unrefineLevel   0.01;
-// unrefine if e is greater than
+// unrefine if e is greater than (defaults to GREAT)
 upperUnrefineLevel 0.99;
 // else, the cell is queued to retain its current level of refinement
 // but this may not be honored due to buffer layers, or different protection settings
 ```
+
+
+## Other estimators
+
+All take the common level settings (`lowerRefineLevel`, `unrefineLevel`, ...) except where noted.
+
+| `errorEstimator` | Keys (default) | Error |
+|------------------|----------------|-------|
+| `scaledDelta` | `scaledDeltaField`, `minValue` (`SMALL`), `offset` (`0`) | relative face difference of the field |
+| `Lohner` | `deltaField`, `epsilon` | Löhner second-derivative indicator |
+| `fieldValue` | `fieldName` | the field value itself |
+| `gradientRange` | `gradField`, `refineThreshold` (`0.5`), `unrefineThreshold` (`0.4`) | gradient magnitude as a fraction of its min-max range |
+| `cellSize` | `type`: `volume` (`minVolume`, `maxVolume`), `cmpt` (`cmpts`, `minDX`, `maxDX`), `characteristic`/`mag` (`minDx`, `maxDx`); `maxRefinement` (`10`) | refine to a target cell size; sets its own levels |
+| `multicomponent` | `errorEstimators` list of named sub-dicts, each a full estimator | combines several estimators |
+
+```cpp
+errorEstimator  multicomponent;
+errorEstimators
+(
+    d { errorEstimator delta;  deltaField alpha.water; lowerRefineLevel 0.2; unrefineLevel 0.1; maxRefinement 2; }
+    l { errorEstimator Lohner; deltaField p; epsilon 0.1; lowerRefineLevel 0.2; unrefineLevel 0.1; maxRefinement 3; }
+);
+```
+
+- Estimators read processor-face neighbours, so serial and decomposed runs mark the same cells.
 
 
 ## Refining with custom logic
@@ -48,6 +73,12 @@ Here is a simple re-implementation of delta error indicator, using custom code:
 ```cpp
 errorEstimator  coded;
 name emulateDelta; // <== arbitrary name for recognition in dynamicCode folder
+
+// The common estimator settings are still read, so these entries are required
+// (or minDx instead of maxRefinement)
+maxRefinement   2;
+lowerRefineLevel 0.01;
+unrefineLevel   0.01;
 
 // Provide the code to select cells for refinement/unrefinement operations.
 // - This only "hints" to the refinement engine what cells to refine/unrefine, it's up
@@ -119,13 +150,15 @@ codeData #{
 #};
 
 // Construct custom member data declared in codeData
+// The code is placed right after the base class initializer, hence the leading comma
 codeDataConstruct #{
-    ht_()
-};
+    , ht_()
+#};
 
 // The following code blocks can use most of refinement settings
 // mesh_: the mesh object, as const reference to fvMesh
-// dict_: a copy of dynamicMeshDict
+// dict_: a copy of the estimator's dictionary (dynamicMeshDict, its adaptiveFvMeshCoeffs
+//        sub-dictionary, or the function object dictionary)
 // error_: the indicator field as a volScalarField
 // maxLevel_: the max refinement level, dynamically changeable
 // minDx_: the minimal cell size to reach 
@@ -142,7 +175,7 @@ codeDataConstruct #{
 // this is different from dict_ (which is a copy). "dict", on the other hand
 // can pick-up runtime changes to dynamicMeshDict
 codeRead #{
-    ht_ = dict.lookupOrDefault<HashTable<label>>("theHT", ht_);
+    ht_ = dict.lookupOrDefault<HashTable<label>>("ht", ht_);
 #};
 
 // Actual code to set error_ values

@@ -11,6 +11,18 @@
    - including correct flux interpolation/reconstruction on mesh changes
 1. Ability to load shared libraries at case level (set `controlDict.libs` to load blastAMR libraries)
 
+| Library | Provides |
+|---------|----------|
+| `libamrDynamicFvMesh` | `adaptiveFvMesh`, `adaptiveOversetFvMesh` |
+| `libamrDynamicMesh` | refiners, balancer |
+| `libamrIndicators` | error estimators |
+| `libamrLoadPolicies` | `cellCount`, `cellCountWithOverset` |
+| `libamrCPULoad` | `cpuLoad` (needs `LD_PRELOAD`, see [Options Reference](Options-Reference)) |
+| `libamrLagrangian` | cloud support |
+| `libamrFunctionObjects` | `loadBalancedAMR` |
+
+CI builds and tests against OpenFOAM v2006, v2206 (gcc 13), v2212 and v2506.
+
 >[!IMPORTANT]
 > The first `mesh.update()` call in each time step will trigger AMR and LB functionality. Subsequent calls in the same time step will not.
 
@@ -30,7 +42,7 @@ orig_path=$(git log --diff-filter=R --summary | grep -o 'tutorials/{.* => damBre
 git diff $myfirstcommit~..HEAD -M -- $orig_path tutorials/damBreak2D
 ```
 
-The diffs will always yield up-to-date steps to add AMR/LB support for your OpenFOMA case; however, there are
+The diffs will always yield up-to-date steps to add AMR/LB support for your OpenFOAM case; however, there are
 some common trends for the simple cases (using the `adaptiveFvMesh` dynamic mesh type):
 1. Library loading in `system/controlDict`
 1. Addition of `constant/dynamicMeshDict`
@@ -38,7 +50,7 @@ some common trends for the simple cases (using the `adaptiveFvMesh` dynamic mesh
 
 The same git workflow applies to solvers and library parts.
 
-### A complete `constant/dyanmicMeshDict` reference
+### A complete `constant/dynamicMeshDict` reference
 
 > [!NOTE]
 > As it is an issue of all documentation of this kind that has ever existed, this list may not
@@ -53,14 +65,15 @@ The same git workflow applies to solvers and library parts.
 // however, make sure your mesh is then fine enough to make fair comparisons 
 dynamicFvMesh              adaptiveFvMesh;
 
-// The refinement engine to use.
+// The refinement engine to use. Defaults to hexRefiner (required on 1D meshes).
 // Options:
 // - polyRefiner: This the preferred one as it handles any cell shapes
 // - hexRefiner: Use this if your base mesh is purely-hex, especially if you have
 //               refinement histories from other utilities (eg. SHM)
+// - directionalRefiner: refines cells in selected directions only
 refiner polyRefiner;
 
-// Boolean to activate load balancing
+// Boolean to activate load balancing (default: no)
 // Pre-requisites:
 // - Your BCs must allow for zero-sized boundary patches
 // - Your solver must handle changing patches
@@ -73,7 +86,7 @@ balance yes;
 allowableImbalance 0.2;
 
 // Load policy for calculating processor imbalance
-// Options: cellCount (default), cpuLoad
+// Options: cellCount (default), cpuLoad, cellCountWithOverset
 loadPolicy cellCount;
 
 // Coefficient for particle contribution to load
@@ -138,7 +151,7 @@ nUnrefinementBufferLayers  6;
 // coupled BCs that don't support non-conforming patches
 protectedPatches();
 
-// number of cells protected from refinement next to protected patches
+// number of cell layers protected from refinement next to protected patches (default: 1)
 // coordinate this with nBufferLayers and maxRefinement to make sure your boundary layers
 // are safe
 nPatchesBuffers 3;
@@ -151,7 +164,7 @@ correctFluxes
     ( phi none )
 );
 
-// Propagate refinement to probes function objects
+// Always refine cells containing probes function object locations (default: yes)
 refineProbes               no;
 
 // Interval to check load balancing (in terms of timeSteps)
@@ -189,7 +202,7 @@ For a complete tabular reference of all options (including defaults and types), 
 Instead of using `adaptiveFvMesh`, you can use the `loadBalancedAMR` function object. This is useful when you need to combine AMR/LB with other `dynamicFvMesh` types, such as `dynamicMotionSolverFvMesh` for mesh motion.
 
 > [!IMPORTANT]
-> Usage of of the provided function object **does not** lift the dynamic mesh support requirement. This is provided stricktly
+> Usage of the provided function object **does not** lift the dynamic mesh support requirement. This is provided strictly
 > as a way to use LB routines in mesh-motion cases.
 
 See the [Function Object Route](Function-Object-Route) page for complete documentation

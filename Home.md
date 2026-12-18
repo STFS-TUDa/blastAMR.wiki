@@ -6,24 +6,27 @@ This wiki page intends to provide the absolute minimum amount of information nee
 
 First, here are some principles this project was built on:
 - **Unit/integration tests** are the dev's documentation.
-  By browsing [tests](https://github.com/STFS-TUDa/blastAMR/tree/master/tests), you get to see examples of usage for the most important classes (entry points and interfaces for the library). `tests/Make` also shows you how to compile and link against the library if you wish to do so.
+  By browsing [tests](https://github.com/STFS-TUDa/blastAMR/tree/v2212/tests), you get to see examples of usage for the most important classes (entry points and interfaces for the library). `tests/adaptiveFvMeshTests/Make` also shows you how to compile and link against the library if you wish to do so.
 - **Unit/integration tests** also give a rough idea on what we promise to keep stable throughout the life of the project. If a class is not tested, it means there is a chance its interface will soon change.  
 - We are all for keeping **a lean Git history**. This library is the result of a port of AMR/LB capabilities from `blastFoam` and all of the related history is retained.
 
 >[!Important]
-> Always set `AMRLB_PROJECT` environment variable to the root directory of the blastAMR repo!
+> Set the `AMRLB_PROJECT` environment variable to the root directory of the blastAMR repo when using `coded` error estimators; their dynamic code is compiled against it.
 
 - [Getting started](Getting-started)
 - [Options for AMR cell selectors](ErrorEstimatorOptions)
 - [Function Object Route](Function-Object-Route)
 - [Lagrangian Cloud Support](Lagrangian-Support)
+- [Overset Support](Overset)
+- [Options Reference](Options-Reference)
+- [Testing](Testing)
 - [FAQ](FAQ)
 - [Known/Possible issues](Common-Issues)
 
 ## Supported OpenFOAM versions
 
 - The **master** branch is tested against OpenFOAM v2006 (same as v2012).
-- There is a branch `v2212` supporting versions including and newer that v2212. If you are on one of these two branches, `Allwmake` will switch to the one suitable for your OpenFOAM version automatically.
+- There is a branch `v2212` supporting OpenFOAM versions newer than v2106 (v2106 itself is not supported). If you are on one of these two branches, `Allwmake` will switch to the one suitable for your OpenFOAM version automatically.
   You can check the up-to-date CI build status for the version you're interested in.
 - Particle-aware load balancing was added in STFS-TUDa/blastAMR#29, and a function object route for AMR/LB. See [Lagrangian Cloud Support](Lagrangian-Support) and [Function Object Route](Function-Object-Route) for details.
 

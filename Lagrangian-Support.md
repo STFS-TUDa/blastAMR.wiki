@@ -23,9 +23,14 @@ involve copying per-particle data), it's still better than no load-balancing.
 During mesh topology changes, particles need special handling:
 
 1. **Before refinement/coarsening**: Particle global positions are stored
-2. **After refinement**: Particles are remapped to new cells using `autoMap`
+2. **After refinement**: Particles are remapped to new cells from the stored positions (`cloudSupport::autoMapClouds`, using the cloud handler)
 3. **Before load balancing**: Particles are distributed to target processors
 4. **After redistribution**: Particles are relocated to their new cells
+
+- Refinement and unrefinement in the same mesh update are both remapped.
+- `cloudSupport: Skipping autoMapClouds: no positions stored since the last remap`: a topology change happened without stored positions; particles are not remapped.
+- A cloud type without a handler gets a warning only; its particles are not remapped. Load a custom `cloudHandler` library for it.
+- `cloudHandler` is read from `constant/dynamicMeshDict` only, on both routes. Optional: handlers are picked by cloud type.
 
 This is handled automatically by the `cloudSupport` library.
 
@@ -56,11 +61,11 @@ libs
     libamrDynamicMesh
     libamrIndicators
     libamrLoadPolicies
-    libamrCloudSupport      // For Lagrangian support
+    libamrLagrangian        // For Lagrangian support
 );
 ```
 
 ## Example Case
 
-- `tutorials/particleInjection2D` showcases a simple setup of lagrangian particle cloud LB.
-- `tutorials/MPPICcolumn` showcases a complete example of MPPIC particles with AMR and load balancing through mesh motion.
+- `tutorials/particleInjection2D` showcases a simple setup of lagrangian particle clouds with AMR and LB through `adaptiveFvMesh`.
+- `tutorials/MPPICcolumn` showcases MPPIC particles with load balancing (no AMR) on a moving mesh, through the function object route.

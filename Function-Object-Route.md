@@ -35,9 +35,10 @@ functions
         executeInterval 1; // <- recommended to be 1 or some divisor of balanceInterval
 
         // --- AMR Settings (same as adaptiveFvMesh) ---
-        refiner         hexRefiner;     // or polyRefiner
+        refiner         hexRefiner;     // or polyRefiner, directionalRefiner
         errorEstimator  delta;
-        field           alpha.water;
+        deltaField      alpha.water;
+        unrefineLevel   0.01;
 
         // Refinement control
         refine          true;
@@ -90,11 +91,11 @@ libs
     libamrDynamicMesh
     libamrIndicators
     libamrLoadPolicies
-    libamrCloudSupport      // For Lagrangian support
+    libamrLagrangian        // For Lagrangian support
     libamrFunctionObjects   // Required for function object route
 );
 ```
 
 ## Example Case
 
-See `tutorials/MPPICcolumn` for a complete example of MPPIC particles with AMR and load balancing using the function object route.
+See `tutorials/MPPICcolumn` for an example of MPPIC particles with load balancing (no AMR) on a moving mesh, using the function object route.

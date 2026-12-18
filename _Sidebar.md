@@ -4,5 +4,7 @@
 - [⚙️ Options for AMR cell selectors](ErrorEstimatorOptions)
 - [🔧 Function Object Route](Function-Object-Route)
 - [🌊 Lagrangian Cloud Support](Lagrangian-Support)
+- [🔄 Overset Support](Overset)
+- [🧪 Testing](Testing)
 - [📘 FAQ](FAQ)
-- [🧪 Known/Possible issues](Common-Issues)
+- [⚠️ Known/Possible issues](Common-Issues)
